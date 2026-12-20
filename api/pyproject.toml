@@ -9,6 +9,7 @@ ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN201", "PLR2004"]
 "tests/conftest.py" = ["E402"]
+"scripts/*" = ["ANN", "PLR0917"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

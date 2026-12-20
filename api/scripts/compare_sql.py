@@ -19,7 +19,9 @@ def collect(conn, cursor, statement, parameters, context, executemany):
 
 
 start = (datetime.now(UTC) + timedelta(days=1)).replace(hour=5, minute=0, second=0, microsecond=0)
-filters = RoomFilters(min_capacity=30, equipment=[1], free_from=start, free_to=start + timedelta(minutes=90), sort="capacity")
+filters = RoomFilters(
+    min_capacity=30, equipment=[1], free_from=start, free_to=start + timedelta(minutes=90), sort="capacity"
+)
 with Session(engine) as session:
     rooms, total = RoomRepository(session).list(filters, Pagination(page=1, size=20))
 for number, (statement, parameters) in enumerate(statements, 1):
