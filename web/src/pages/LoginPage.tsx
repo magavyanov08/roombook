@@ -32,10 +32,13 @@ export function LoginPage() {
       await login(values.email, values.password);
       void navigate(redirectTarget(location.state), { replace: true });
     } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
       const message =
-        error instanceof ApiError && error.status === 401
+        status === 401
           ? (errorText(error) ?? 'Неверный e-mail или пароль')
-          : 'Не удалось войти. Проверьте соединение и попробуйте ещё раз.';
+          : status === 429
+            ? 'Слишком много попыток входа. Подождите минуту и попробуйте снова.'
+            : 'Не удалось войти. Проверьте соединение и попробуйте ещё раз.';
       setError('root.server', { type: 'server', message });
     }
   };
