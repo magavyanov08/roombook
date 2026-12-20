@@ -34,6 +34,7 @@ def test_overlapping_booking_is_409(client: TestClient, employee: dict[str, str]
 def test_adjacent_and_other_room_are_allowed(client: TestClient, employee: dict[str, str], slot: Slot):
     assert book(client, employee, 2, slot(hour=4)).status_code == 201
     assert book(client, employee, 2, slot(hour=5)).status_code == 201
+    assert book(client, employee, 2, slot(hour=3)).status_code == 201
     assert book(client, employee, 3, slot(hour=4)).status_code == 201
 
 
