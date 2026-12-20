@@ -1,0 +1,28 @@
+$ alembic downgrade 0002
+INFO  [alembic.runtime.migration] Running downgrade 0004 -> 0003, room schedule index
+INFO  [alembic.runtime.migration] Running downgrade 0003 -> 0002, room building from code
+$ INSERT INTO rooms (code, floor, capacity) VALUES ('A-101', 1, 120), ('B-204', 2, 32), ('LAB-12', 1, 16)
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, room building from code
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, room schedule index
+$ SELECT code, building FROM rooms ORDER BY code
+  code  | building 
+--------+----------
+ A-101  | A
+ B-204  | B
+ LAB-12 | LAB
+(3 rows)
+
+$ alembic downgrade -1  (×2), затем upgrade head
+INFO  [alembic.runtime.migration] Running downgrade 0004 -> 0003, room schedule index
+INFO  [alembic.runtime.migration] Running downgrade 0003 -> 0002, room building from code
+id, code, floor, capacity, department_id, description, is_active
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, room building from code
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, room schedule index
+  code  | building 
+--------+----------
+ A-101  | A
+ B-204  | B
+ LAB-12 | LAB
+(3 rows)
+
