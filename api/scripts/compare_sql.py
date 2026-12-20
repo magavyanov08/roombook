@@ -1,7 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import create_engine, event
-from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
