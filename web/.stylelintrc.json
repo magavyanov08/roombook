@@ -1,0 +1,12 @@
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "selector-class-pattern": null,
+    "no-descending-specificity": null,
+    "value-keyword-case": null,
+    "media-feature-range-notation": "prefix",
+    "selector-max-id": 0,
+    "declaration-no-important": true,
+    "selector-max-compound-selectors": 3
+  }
+}
