@@ -1,0 +1,32 @@
+$ pytest --cov=app --cov-report=term (запуск 1)
+.....................................................                    [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                            Stmts   Miss  Cover
+---------------------------------------------------
+app/core/errors.py                 68      2    97%
+app/core/security.py               35      2    94%
+app/db.py                          13      2    85%
+app/repositories/directory.py      34      5    85%
+app/repositories/rooms.py          46      4    91%
+app/repositories/users.py          25      3    88%
+app/routers/directory.py           25      4    84%
+app/routers/health.py               8      1    88%
+app/routers/users.py               28      7    75%
+app/schemas/booking.py             58      1    98%
+app/schemas/room.py                75      2    97%
+app/services/auth.py               54      6    89%
+app/services/bookings.py           99     10    90%
+app/services/directory.py          45     18    60%
+app/services/rooms.py              69      6    91%
+---------------------------------------------------
+TOTAL                            1119     73    93%
+53 passed in 17.57s
+
+$ pytest -q (запуск 2, та же база)
+.....................................................                    [100%]
+53 passed in 16.47s
+
+$ pytest -q tests/test_rooms.py … tests/test_auth.py (другой порядок файлов)
+53 passed in 16.36s
