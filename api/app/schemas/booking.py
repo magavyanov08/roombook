@@ -1,7 +1,16 @@
-from datetime import datetime, timedelta
-from typing import Annotated, Literal, Self
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    field_serializer,
+    field_validator,
+)
 
 MIN_DURATION = timedelta(minutes=15)
 MAX_DURATION = timedelta(hours=8)
@@ -38,10 +47,12 @@ class BookingCreate(BaseModel):
     starts_at: AwareDatetime
     ends_at: AwareDatetime
 
-    @model_validator(mode="after")
-    def valid_period(self) -> Self:
-        check_period(self.starts_at, self.ends_at)
-        return self
+    @field_validator("ends_at")
+    @classmethod
+    def valid_period(cls, value: datetime, info: ValidationInfo) -> datetime:
+        if "starts_at" in info.data:
+            check_period(info.data["starts_at"], value)
+        return value
 
 
 class BookingUpdate(BaseModel):
@@ -78,6 +89,10 @@ class BookingRead(BaseModel):
     ends_at: datetime
     status: Status
     created_at: datetime
+
+    @field_serializer("starts_at", "ends_at", "created_at")
+    def as_utc(self, value: datetime) -> str:
+        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 class BookingFilters(BaseModel):
