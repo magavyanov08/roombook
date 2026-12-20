@@ -1,0 +1,16 @@
+$ npx vitest run --reporter=verbose
+ ✓ src/pages/LoginPage.test.tsx > страница входа > не отправляет форму с пустыми полями и связывает ошибки с полями 126ms
+ ✓ src/pages/LoginPage.test.tsx > страница входа > показывает сообщение сервера при неверном пароле 129ms
+ ✓ src/pages/LoginPage.test.tsx > страница входа > после успешного входа переходит к аудиториям 128ms
+ ✓ src/features/bookings/BookingForm.test.tsx > форма брони > не отправляет бронь, если конец раньше начала, и показывает ошибку у поля 117ms
+ ✓ src/features/bookings/BookingForm.test.tsx > форма брони > не отправляет бронь короче 15 минут и с короткой темой 25ms
+ ✓ src/features/bookings/BookingForm.test.tsx > форма брони > отправляет интервал в UTC и показывает сообщение сервера о занятой аудитории 22ms
+ ✓ src/features/rooms/schema.test.ts > схема аудитории > приводит код и корпус к верхнему регистру и собирает тело запроса 7ms
+ ✓ src/features/rooms/schema.test.ts > схема аудитории > отклоняет код другого корпуса, нулевую вместимость и повтор оборудования 2ms
+ ✓ src/features/rooms/query.test.ts > фильтры аудиторий в адресе > разбирает и собирает адрес без потерь 3ms
+ ✓ src/features/rooms/query.test.ts > фильтры аудиторий в адресе > игнорирует мусор и переводит время Алматы в UTC 1ms
+ ✓ src/features/rooms/query.test.ts > фильтры аудиторий в адресе > накладывает изменения поверх свежего адреса и сбрасывает страницу 1ms
+ ✓ src/shared/api/errors.test.ts > разбор ошибок сервера > раскладывает 422 по полям 2ms
+ ✓ src/shared/api/errors.test.ts > разбор ошибок сервера > берёт сообщение и идентификатор запроса из единого формата 1ms
+ Test Files  5 passed (5)
+      Tests  13 passed (13)
