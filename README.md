@@ -7,10 +7,10 @@
 | | |
 |---|---|
 | Клиент | React 19, TypeScript strict, Vite, React Router 7, React Hook Form + Zod |
-| API | FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, JWT (access + refresh), bcrypt |
+| API | FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, JWT (access + одноразовый refresh с отзывом), bcrypt |
 | База | PostgreSQL 16, ограничение исключения `EXCLUDE USING gist` против пересечения броней |
 | Запуск | Docker Compose: `db`, `api`, `web` (nginx), профили `seed` и `test` |
-| Проверки | ruff, pytest (53 теста, покрытие 93 %), ESLint, Vitest (13 тестов), GitHub Actions |
+| Проверки | ruff, pytest (56 тестов, покрытие 93 %), ESLint, Vitest (13 тестов), GitHub Actions |
 
 ## Возможности
 
@@ -18,6 +18,44 @@
 - **Сотрудник** ищет свободную аудиторию на нужный интервал, бронирует её, переносит или отменяет свои брони. Чужие брони ему недоступны: API отвечает 404.
 - **Администратор** ведёт аудитории, подразделения и оборудование, видит все брони, назначает роли и блокирует пользователей.
 - **Главное правило:** в одной аудитории не может быть двух активных броней, пересекающихся по времени. Сервис блокирует строку аудитории (`SELECT … FOR UPDATE`) и отвечает 409 с указанием занятого интервала. Ограничение в БД не пропустит пересечение, даже если сервис обойти.
+
+## Скриншоты
+
+| Поиск свободной аудитории | Бронь и ответ 409 |
+|---|---|
+| ![Поиск](docs/screens/02-rooms-free-filter.png) | ![409](docs/screens/07-booking-conflict.png) |
+| **Управление (администратор)** | **Телефон, тёмная тема** |
+| ![Администратор](docs/screens/16-admin.png) | ![Телефон](docs/screens/20-mobile-room-dark.png) |
+
+Видео всего сценария — [`docs/screens/e2e-scenario.webm`](docs/screens/e2e-scenario.webm).
+
+## Схема базы данных
+
+```mermaid
+erDiagram
+    departments ||--o{ users : "сотрудники"
+    departments ||--o{ rooms : "закреплённые"
+    users ||--|| profiles : "профиль"
+    users ||--o{ bookings : "бронирует"
+    users ||--o{ refresh_tokens : "сессии"
+    rooms ||--o{ bookings : "расписание"
+    rooms ||--o{ room_equipment : ""
+    equipment ||--o{ room_equipment : ""
+```
+
+Подробно — таблицы, ограничения и `ON DELETE` в [`db/README.md`](db/README.md). Брони одной аудитории не могут пересекаться: `EXCLUDE USING gist (room_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE status = 'active'`.
+
+## Переменные окружения
+
+| Переменная | Где | Назначение |
+|---|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `.env` | учётная запись и база PostgreSQL |
+| `ROOMBOOK_SECRET_KEY` | `.env` | ключ подписи JWT, не короче 32 символов, без значения по умолчанию |
+| `ROOMBOOK_CORS_ORIGINS` | `.env` | JSON-список разрешённых источников |
+| `ROOMBOOK_ACCESS_TOKEN_MINUTES`, `ROOMBOOK_REFRESH_TOKEN_DAYS` | `.env`, необязательно | сроки жизни токенов: 15–30 минут и 1–7 дней |
+| `WEB_BIND`, `WEB_PORT` | `.env` | адрес и порт контейнера `web`; на сервере — `127.0.0.1:8080` за внешним Nginx |
+| `ROOMBOOK_DATABASE_URL` | `api/.env` | только для запуска API без Docker |
+| `API_PROXY_TARGET` | `web/.env` | только для `npm run dev` |
 
 ## Запуск в Docker
 
@@ -48,6 +86,12 @@ docker compose --profile test run --rm --build tests
 ```
 
 Остановка: `docker compose down` — данные остаются в томе `pgdata`; `docker compose down -v` удаляет и их.
+
+## Развёртывание
+
+Сервер с Docker и Nginx на хосте, HTTPS от Let's Encrypt, ночные резервные копии — пошагово в [`docs/deployment.md`](docs/deployment.md). Конфигурация хостового Nginx — [`deploy/nginx/roombook.conf`](deploy/nginx/roombook.conf): редирект на HTTPS, HSTS, ограничение частоты запросов к `/auth`.
+
+Публичный адрес: **пока не развёрнуто** — нужен сервер и домен.
 
 ## Запуск для разработки
 
