@@ -1,0 +1,36 @@
+| Запрос | Без токена | Сотрудник | Администратор |
+|---|---|---|---|
+| `POST /api/v1/departments` | 401 | 403 | 201 |
+| `PATCH /api/v1/departments/5` | 401 | 403 | 200 |
+| `POST /api/v1/equipment` | 401 | 403 | 201 |
+| `POST /api/v1/rooms` | 401 | 403 | 201 |
+| `PATCH /api/v1/rooms/18` | 401 | 403 | 200 |
+| `PATCH /api/v1/users/12` | 401 | 403 | 200 |
+| `GET /api/v1/users` | 401 | 403 | 200 |
+| `DELETE /api/v1/rooms/{id}` | 401 | 403 | 204 |
+| `DELETE /api/v1/departments/{id}` | 401 | 403 | 204 |
+| `POST /api/v1/bookings` | 401 | 409 | — (то же правило) |
+
+IDOR
+  GET /api/v1/bookings/20 владельцем: 200
+  тот же id другим сотрудником: 404 Бронь не найдена
+  несуществующий id 999999: 404
+  отмена чужой брони: 404
+  администратор читает чужую: 200
+
+Подделка токена
+  исходные claims: {'sub': '3', 'role': 'employee', 'type': 'access', 'iat': 1797763973, 'exp': 1797765173}
+  role=admin с прежней подписью: 401 Требуется вход
+  роль берётся из БД, а не из токена: /auth/me -> employee
+
+Вход
+  employee3@roombook.local / неверные данные: 401 Неверный e-mail или пароль
+  nobody@roombook.local / неверные данные: 401 Неверный e-mail или пароль
+
+SQL-инъекция в поиске
+  q='A-1': 200, найдено 2
+  q="' OR 1=1 --": 200, найдено 0
+
+CORS
+  preflight с http://localhost:5173: 200, Access-Control-Allow-Origin: http://localhost:5173
+  preflight с https://evil.example: 400, Access-Control-Allow-Origin: нет заголовка
