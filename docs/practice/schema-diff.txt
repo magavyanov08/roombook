@@ -1,0 +1,15 @@
+1c1
+---
+3a4,5
+>     version_num character varying(32) NOT NULL
+> );
+63c65
+<     quantity smallint DEFAULT 1 NOT NULL,
+---
+>     quantity smallint DEFAULT '1'::smallint NOT NULL,
+69d70
+<     building character varying(20) NOT NULL,
+74a76
+>     building character varying(20) NOT NULL,
+147c149
+---

@@ -1,0 +1,35 @@
+-- запрос 1
+SELECT count(*) AS count_1 
+FROM (SELECT rooms.id AS id, rooms.code AS code, rooms.building AS building, rooms.floor AS floor, rooms.capacity AS capacity, rooms.department_id AS department_id, rooms.description AS description, rooms.is_active AS is_active 
+FROM rooms 
+WHERE rooms.is_active IS true AND rooms.capacity >= %(capacity_1)s::SMALLINT AND (EXISTS (SELECT * 
+FROM room_equipment 
+WHERE room_equipment.room_id = rooms.id AND room_equipment.equipment_id = %(equipment_id_1)s::SMALLINT)) AND NOT (EXISTS (SELECT * 
+FROM bookings 
+WHERE bookings.room_id = rooms.id AND bookings.status = %(status_1)s::VARCHAR AND bookings.starts_at < %(starts_at_1)s::TIMESTAMP WITH TIME ZONE AND bookings.ends_at > %(ends_at_1)s::TIMESTAMP WITH TIME ZONE))) AS anon_1
+-- параметры: {'capacity_1': 30, 'equipment_id_1': 1, 'status_1': 'active', 'starts_at_1': datetime.datetime(2026, 12, 21, 6, 30, tzinfo=datetime.timezone.utc), 'ends_at_1': datetime.datetime(2026, 12, 21, 5, 0, tzinfo=datetime.timezone.utc)}
+
+-- запрос 2
+SELECT rooms.id, rooms.code, rooms.building, rooms.floor, rooms.capacity, rooms.department_id, rooms.description, rooms.is_active 
+FROM rooms 
+WHERE rooms.is_active IS true AND rooms.capacity >= %(capacity_1)s::SMALLINT AND (EXISTS (SELECT * 
+FROM room_equipment 
+WHERE room_equipment.room_id = rooms.id AND room_equipment.equipment_id = %(equipment_id_1)s::SMALLINT)) AND NOT (EXISTS (SELECT * 
+FROM bookings 
+WHERE bookings.room_id = rooms.id AND bookings.status = %(status_1)s::VARCHAR AND bookings.starts_at < %(starts_at_1)s::TIMESTAMP WITH TIME ZONE AND bookings.ends_at > %(ends_at_1)s::TIMESTAMP WITH TIME ZONE)) ORDER BY rooms.capacity ASC, rooms.code ASC 
+ LIMIT %(param_1)s::INTEGER OFFSET %(param_2)s::INTEGER
+-- параметры: {'capacity_1': 30, 'equipment_id_1': 1, 'status_1': 'active', 'starts_at_1': datetime.datetime(2026, 12, 21, 6, 30, tzinfo=datetime.timezone.utc), 'ends_at_1': datetime.datetime(2026, 12, 21, 5, 0, tzinfo=datetime.timezone.utc), 'param_1': 20, 'param_2': 0}
+
+-- запрос 3
+SELECT room_equipment.room_id, room_equipment.equipment_id, room_equipment.quantity 
+FROM room_equipment 
+WHERE room_equipment.room_id IN (%(primary_keys_1)s::INTEGER, %(primary_keys_2)s::INTEGER, %(primary_keys_3)s::INTEGER, %(primary_keys_4)s::INTEGER, %(primary_keys_5)s::INTEGER)
+-- параметры: {'primary_keys_1': 14, 'primary_keys_2': 7, 'primary_keys_3': 8, 'primary_keys_4': 17, 'primary_keys_5': 6}
+
+-- запрос 4
+SELECT equipment.id, equipment.name 
+FROM equipment 
+WHERE equipment.id IN (%(primary_keys_1)s::SMALLINT, %(primary_keys_2)s::SMALLINT, %(primary_keys_3)s::SMALLINT, %(primary_keys_4)s::SMALLINT, %(primary_keys_5)s::SMALLINT, %(primary_keys_6)s::SMALLINT)
+-- параметры: {'primary_keys_1': 1, 'primary_keys_2': 2, 'primary_keys_3': 4, 'primary_keys_4': 6, 'primary_keys_5': 3, 'primary_keys_6': 5}
+
+-- найдено: 5: B-402, B-101, B-102, C-201, A-302

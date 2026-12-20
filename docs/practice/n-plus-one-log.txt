@@ -1,0 +1,32 @@
+  A-101: Интерактивная панель×1
+  A-102: Видеоконференцсвязь×1, Интерактивная панель×1
+  A-201: Видеоконференцсвязь×1
+  A-202: Видеоконференцсвязь×1, Микрофон×1
+  A-301: Интерактивная панель×1, Микрофон×1, Проектор×1
+  A-302: Видеоконференцсвязь×1, Компьютеры×15, Маркерная доска×1, Проектор×1
+  B-101: Видеоконференцсвязь×1, Интерактивная панель×1, Маркерная доска×1, Проектор×1
+  B-102: Видеоконференцсвязь×1, Маркерная доска×1, Микрофон×1, Проектор×1
+  B-201: Интерактивная панель×1, Маркерная доска×1, Микрофон×1
+  B-202: Интерактивная панель×1
+Аудитории, ленивая загрузка: 17 SQL-запросов
+    SELECT rooms.id, rooms.code, rooms.building, rooms.floor, rooms.capacity, rooms.department_id, rooms.description, rooms.is_active FROM rooms ORDER BY rooms.code
+    SELECT room_equipment.room_id, room_equipment.equipment_id, room_equipment.quantity FROM room_equipment WHERE %(param_1)s::INTEGER = room_equipment.room_id
+    SELECT equipment.id, equipment.name FROM equipment WHERE equipment.id = %(pk_1)s::SMALLINT
+    SELECT room_equipment.room_id, room_equipment.equipment_id, room_equipment.quantity FROM room_equipment WHERE %(param_1)s::INTEGER = room_equipment.room_id
+    … ещё 13
+  A-101: Интерактивная панель×1
+  A-102: Видеоконференцсвязь×1, Интерактивная панель×1
+  A-201: Видеоконференцсвязь×1
+  A-202: Видеоконференцсвязь×1, Микрофон×1
+  A-301: Интерактивная панель×1, Микрофон×1, Проектор×1
+  A-302: Видеоконференцсвязь×1, Компьютеры×15, Маркерная доска×1, Проектор×1
+  B-101: Видеоконференцсвязь×1, Интерактивная панель×1, Маркерная доска×1, Проектор×1
+  B-102: Видеоконференцсвязь×1, Маркерная доска×1, Микрофон×1, Проектор×1
+  B-201: Интерактивная панель×1, Маркерная доска×1, Микрофон×1
+  B-202: Интерактивная панель×1
+Аудитории, selectinload: 3 SQL-запросов
+    SELECT rooms.id, rooms.code, rooms.building, rooms.floor, rooms.capacity, rooms.department_id, rooms.description, rooms.is_active FROM rooms ORDER BY rooms.code
+    SELECT room_equipment.room_id, room_equipment.equipment_id, room_equipment.quantity FROM room_equipment WHERE room_equipment.room_id IN (%(primary_keys_1)s::INT
+    SELECT equipment.id, equipment.name FROM equipment WHERE equipment.id IN (%(primary_keys_1)s::SMALLINT, %(primary_keys_2)s::SMALLINT, %(primary_keys_3)s::SMALLI
+Брони, ленивая загрузка: 34 SQL-запросов (10 сотрудников, 13 аудиторий)
+Брони, selectinload: 4 SQL-запросов (10 сотрудников, 13 аудиторий)
