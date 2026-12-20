@@ -52,11 +52,60 @@ function NameForm({ label, id, onSave }: { label: string; id: string; onSave: (n
   );
 }
 
+function RenameForm({
+  id,
+  initial,
+  onSave,
+  onCancel,
+}: {
+  id: string;
+  initial: string;
+  onSave: (name: string) => Promise<unknown>;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (name.trim().length < 2) {
+      setError('Название: не короче 2 символов');
+      return;
+    }
+    onSave(name.trim()).catch((reason: unknown) => {
+      setError(problem(reason));
+    });
+  };
+  return (
+    <form className="inline-form" noValidate onSubmit={submit}>
+      <label htmlFor={id} className="visually-hidden">
+        Новое название подразделения
+      </label>
+      <input
+        id={id}
+        value={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-error`}
+        onChange={(event) => {
+          setName(event.target.value);
+        }}
+      />
+      <Button type="submit">Сохранить</Button>
+      <Button variant="ghost" onClick={onCancel}>
+        Отмена
+      </Button>
+      <span id={`${id}-error`} className="field__error" role={error ? 'alert' : undefined}>
+        {error}
+      </span>
+    </form>
+  );
+}
+
 export function AdminPage() {
   const { user } = useAuth();
   const [version, setVersion] = useState(0);
   const [q, setQ] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
   const { departments, equipment } = useDirectory(version);
   const users = useUsers(q, 1, version);
   const bump = () => {
@@ -88,28 +137,46 @@ export function AdminPage() {
           {departments.isLoading ? <Spinner label="Загружаем…" /> : null}
           {departments.error ? <LoadError error={departments.error} onRetry={departments.reload} /> : null}
           <ul className="plain-list">
-            {(departments.data ?? []).map((item) => (
-              <li key={item.id} className="plain-list__item">
-                <span>{item.name}</span>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    const name = window.prompt('Новое название подразделения', item.name);
-                    if (name && name.trim() !== item.name) act(renameDepartment(item.id, name.trim()), 'Подразделение переименовано');
-                  }}
-                >
-                  Переименовать
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    if (window.confirm(`Удалить подразделение «${item.name}»?`)) act(deleteDepartment(item.id), 'Подразделение удалено');
-                  }}
-                >
-                  Удалить
-                </Button>
-              </li>
-            ))}
+            {(departments.data ?? []).map((item) =>
+              editing === item.id ? (
+                <li key={item.id} className="plain-list__item">
+                  <RenameForm
+                    id={`rename-${String(item.id)}`}
+                    initial={item.name}
+                    onCancel={() => {
+                      setEditing(null);
+                    }}
+                    onSave={(name) =>
+                      renameDepartment(item.id, name).then(() => {
+                        setEditing(null);
+                        setNotice('Подразделение переименовано');
+                        bump();
+                      })
+                    }
+                  />
+                </li>
+              ) : (
+                <li key={item.id} className="plain-list__item">
+                  <span>{item.name}</span>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setEditing(item.id);
+                    }}
+                  >
+                    Переименовать
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      if (window.confirm(`Удалить подразделение «${item.name}»?`)) act(deleteDepartment(item.id), 'Подразделение удалено');
+                    }}
+                  >
+                    Удалить
+                  </Button>
+                </li>
+              ),
+            )}
           </ul>
           <NameForm label="Новое подразделение" id="new-department" onSave={(name) => createDepartment(name).then(bump)} />
         </section>
