@@ -27,19 +27,29 @@ def verify_password(password: str, password_hash: str | None) -> bool:
     return password_context.verify(password, password_hash)
 
 
-def create_token(user_id: int, role: str, token_type: TokenType) -> str:
+def token_lifetime(token_type: TokenType) -> timedelta:
+    settings = get_settings()
+    if token_type == "access":
+        return timedelta(minutes=settings.access_token_minutes)
+    return timedelta(days=settings.refresh_token_days)
+
+
+def create_token(user_id: int, role: str, token_type: TokenType, jti: str | None = None) -> str:
     settings = get_settings()
     now = datetime.now(UTC)
-    lifetime = (
-        timedelta(minutes=settings.access_token_minutes)
-        if token_type == "access"
-        else timedelta(days=settings.refresh_token_days)
-    )
-    payload = {"sub": str(user_id), "role": role, "type": token_type, "iat": now, "exp": now + lifetime}
+    payload: dict[str, object] = {
+        "sub": str(user_id),
+        "role": role,
+        "type": token_type,
+        "iat": now,
+        "exp": now + token_lifetime(token_type),
+    }
+    if jti is not None:
+        payload["jti"] = jti
     return jwt.encode(payload, settings.secret_key.get_secret_value(), algorithm=settings.jwt_algorithm)
 
 
-def decode_token(token: str, expected_type: TokenType) -> tuple[int, str]:
+def decode_token(token: str, expected_type: TokenType) -> tuple[int, str, str | None]:
     settings = get_settings()
     try:
         payload = jwt.decode(
@@ -53,6 +63,7 @@ def decode_token(token: str, expected_type: TokenType) -> tuple[int, str]:
     if payload.get("type") != expected_type:
         raise TokenError
     try:
-        return int(payload["sub"]), str(payload["role"])
+        jti = payload.get("jti")
+        return int(payload["sub"]), str(payload["role"]), str(jti) if jti is not None else None
     except (TypeError, ValueError) as error:
         raise TokenError from error
