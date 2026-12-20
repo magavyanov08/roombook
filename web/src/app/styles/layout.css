@@ -1,0 +1,110 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.site-header, .breadcrumbs, .page__main, .site-footer {
+  padding-inline: max(var(--space-4), (100% - var(--container-max)) / 2);
+}
+
+.page__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-block: var(--space-5) var(--space-7);
+}
+
+.page__main--narrow {
+  padding-inline: max(var(--space-4), (100% - 46rem) / 2);
+}
+
+.table thead {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+
+.table tbody tr {
+  display: table-row;
+}
+
+.table tbody th, .table tbody td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody td::before {
+  content: none;
+}
+
+.page-header, .section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.page-header__actions, .section-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rooms {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "head"
+    "filters"
+    "results";
+  align-items: start;
+}
+
+.rooms > .page-header { grid-area: head; }
+.rooms__filters { grid-area: filters; }
+
+.rooms__results {
+  grid-area: results;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: var(--space-4);
+}
+
+.room-page__columns, .admin__columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (min-width: 56em) {
+  .rooms {
+    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-areas:
+      "head head"
+      "filters results";
+  }
+
+  .room-page__columns {
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .admin__columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .room-page__booking {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
