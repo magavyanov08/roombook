@@ -8,7 +8,7 @@ from app.core.errors import register_error_handlers
 from app.core.headers import security_headers
 from app.core.logging import log_requests
 from app.core.request_id import assign_request_id
-from app.routers import health, rooms_memory
+from app.routers import auth, bookings, directory, health, rooms, users
 
 DESCRIPTION = """
 RoomBook — бронирование аудиторий университета.
@@ -34,7 +34,8 @@ def create_app() -> FastAPI:
     app.middleware("http")(assign_request_id)
     register_error_handlers(app)
     app.include_router(health.router)
-    app.include_router(rooms_memory.router, prefix=settings.api_prefix)
+    for module in (auth, users, directory, rooms, bookings):
+        app.include_router(module.router, prefix=settings.api_prefix)
     return app
 
 
