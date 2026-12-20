@@ -17,7 +17,7 @@ def test_validation_error_has_no_input_echo(client: TestClient):
 
 
 def test_security_headers(client: TestClient):
-    response = client.get("/api/v1/health")
+    response = client.get("/health")
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
 
