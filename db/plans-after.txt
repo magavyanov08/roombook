@@ -1,0 +1,44 @@
+А. Мои предстоящие брони
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Sort (actual time=2.907..2.925 rows=230 loops=1)
+   Sort Key: starts_at
+   Sort Method: quicksort  Memory: 35kB
+   Buffers: shared hit=506 read=3
+   ->  Bitmap Heap Scan on bookings (actual time=1.574..2.818 rows=230 loops=1)
+         Recheck Cond: (user_id = 500)
+         Filter: (((status)::text = 'active'::text) AND (starts_at > now()))
+         Rows Removed by Filter: 270
+         Heap Blocks: exact=500
+         Buffers: shared hit=503 read=3
+         ->  Bitmap Index Scan on bookings_user_id_idx (actual time=0.136..0.137 rows=500 loops=1)
+               Index Cond: (user_id = 500)
+               Buffers: shared hit=3 read=3
+ Planning:
+   Buffers: shared hit=188 read=2
+ Planning Time: 0.715 ms
+ Execution Time: 2.980 ms
+(17 rows)
+
+Б. Расписание аудитории на неделю
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.379..0.385 rows=79 loops=1)
+   Sort Key: starts_at
+   Sort Method: quicksort  Memory: 31kB
+   Buffers: shared hit=84 read=3
+   ->  Bitmap Heap Scan on bookings (actual time=0.056..0.346 rows=79 loops=1)
+         Recheck Cond: ((room_id = 1500) AND (starts_at >= now()) AND (starts_at < (now() + '7 days'::interval)))
+         Filter: ((status)::text = 'active'::text)
+         Rows Removed by Filter: 5
+         Heap Blocks: exact=84
+         Buffers: shared hit=84 read=3
+         ->  Bitmap Index Scan on bookings_room_period_idx (actual time=0.041..0.041 rows=84 loops=1)
+               Index Cond: ((room_id = 1500) AND (starts_at >= now()) AND (starts_at < (now() + '7 days'::interval)))
+               Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.154 ms
+ Execution Time: 0.407 ms
+(17 rows)
+

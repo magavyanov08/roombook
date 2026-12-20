@@ -1,0 +1,45 @@
+А. Мои предстоящие брони
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Gather Merge (actual time=33.629..35.085 rows=230 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=7800
+   ->  Sort (actual time=27.926..27.931 rows=77 loops=3)
+         Sort Key: starts_at
+         Sort Method: quicksort  Memory: 28kB
+         Buffers: shared hit=7800
+         Worker 0:  Sort Method: quicksort  Memory: 27kB
+         Worker 1:  Sort Method: quicksort  Memory: 29kB
+         ->  Parallel Seq Scan on bookings (actual time=13.688..27.852 rows=77 loops=3)
+               Filter: ((user_id = 500) AND ((status)::text = 'active'::text) AND (starts_at > now()))
+               Rows Removed by Filter: 166605
+               Buffers: shared hit=7724
+ Planning:
+   Buffers: shared hit=134
+ Planning Time: 0.439 ms
+ Execution Time: 35.157 ms
+(18 rows)
+
+Б. Расписание аудитории на неделю
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Sort (actual time=0.605..0.609 rows=79 loops=1)
+   Sort Key: starts_at
+   Sort Method: quicksort  Memory: 31kB
+   Buffers: shared hit=240
+   ->  Bitmap Heap Scan on bookings (actual time=0.307..0.578 rows=79 loops=1)
+         Recheck Cond: ((room_id = 1500) AND ((status)::text = 'active'::text))
+         Filter: ((starts_at >= now()) AND (starts_at < (now() + '7 days'::interval)))
+         Rows Removed by Filter: 156
+         Heap Blocks: exact=235
+         Buffers: shared hit=240
+         ->  Bitmap Index Scan on bookings_no_overlap (actual time=0.059..0.059 rows=235 loops=1)
+               Index Cond: (room_id = 1500)
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.132 ms
+ Execution Time: 1.153 ms
+(17 rows)
+

@@ -1,0 +1,25 @@
+1. Бронь, пересекающаяся с активной бронью той же аудитории
+psql:db/constraints-check.sql:5: ERROR:  conflicting key value violates exclusion constraint "bookings_no_overlap"
+DETAIL:  Key (room_id, tstzrange(starts_at, ends_at))=(11, ["2026-12-01 14:15:00+05","2026-12-01 15:15:00+05")) conflicts with existing key (room_id, tstzrange(starts_at, ends_at))=(11, ["2026-12-01 14:00:00+05","2026-12-01 15:00:00+05")).
+2. Бронь на 10 часов
+psql:db/constraints-check.sql:7: ERROR:  new row for relation "bookings" violates check constraint "bookings_duration_range"
+DETAIL:  Failing row contains (47, 1, 3, Марафон, 2026-12-21 15:43:41.399891+05, 2026-12-22 01:43:41.399891+05, active, 2026-12-20 15:43:41.399891+05).
+3. Код аудитории не по формату
+psql:db/constraints-check.sql:9: ERROR:  new row for relation "rooms" violates check constraint "rooms_code_format"
+DETAIL:  Failing row contains (19, аудитория 5, A, 1, 20, null, , t).
+4. Удаление оборудования, установленного в аудиториях
+psql:db/constraints-check.sql:11: ERROR:  update or delete on table "equipment" violates foreign key constraint "room_equipment_equipment_id_fkey" on table "room_equipment"
+DETAIL:  Key (id)=(1) is still referenced from table "room_equipment".
+5. Неизвестная роль
+psql:db/constraints-check.sql:13: ERROR:  new row for relation "users" violates check constraint "users_role_valid"
+DETAIL:  Failing row contains (13, x@roombook.local, x, superuser, t, null, 2026-12-20 15:43:41.40118+05).
+6. Отменённая бронь не мешает новой на то же время
+BEGIN
+UPDATE 1
+INSERT 0 1
+        result        
+----------------------
+ вставлено без ошибки
+(1 row)
+
+ROLLBACK
