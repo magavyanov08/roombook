@@ -12,6 +12,22 @@
 | Запуск | Docker Compose: `db`, `api`, `web` (nginx), профили `seed` и `test` |
 | Проверки | ruff, pytest (56 тестов, покрытие 93 %), ESLint, Vitest (13 тестов), GitHub Actions |
 
+## Этапы и pull request'ы
+
+Каждый этап — отдельная ветка и PR в предыдущий этап; в `main` ничего не сливалось, чтобы каждый PR показывал только свой шаг.
+
+| Неделя | Этап | Ветка | PR |
+|---|---|---|---|
+| W9 | Практика 9 и ДЗ 9: спецификация и первые эндпоинты API | `practice-9/api` | [#1](https://github.com/magavyanov08/roombook/pull/1) |
+| W10 | Практика 10 и ДЗ 10: схема БД, ER-диаграмма, DDL | `practice-10/schema` | [#2](https://github.com/magavyanov08/roombook/pull/2) |
+| W11 | Практика 11 и ДЗ 11: SQLAlchemy, Alembic, N+1 | `practice-11/orm` | [#3](https://github.com/magavyanov08/roombook/pull/3) |
+| W12 | Практика 12 и ДЗ 12: JWT, роли, security review | `practice-12/security` | [#4](https://github.com/magavyanov08/roombook/pull/4) |
+| W13 | Практика 13 и ДЗ 13: тесты API и компонентов, конфигурация | `practice-13/tests` | [#5](https://github.com/magavyanov08/roombook/pull/5) |
+| W8, W13 | Клиент: React, маршруты, формы | `feature/web` | [#6](https://github.com/magavyanov08/roombook/pull/6) |
+| W14 | Практика 14 и ДЗ 14: Docker Compose, CI, пять дефектов | `practice-14/docker` | [#7](https://github.com/magavyanov08/roombook/pull/7) |
+| W14 | Развёртывание: Nginx, HTTPS, резервные копии (сервера пока нет) | `release/deploy` | [#8](https://github.com/magavyanov08/roombook/pull/8) |
+| W15 | Практика 15 и ДЗ 15: code review, исправления, материалы защиты | `practice-15/review` | [#9](https://github.com/magavyanov08/roombook/pull/9) |
+
 ## Возможности
 
 - **Гость** видит аудитории, их оборудование и расписание.
