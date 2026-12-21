@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.db import DbSession
@@ -51,6 +51,13 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], service: AuthSe
 )
 def refresh(payload: RefreshRequest, service: AuthServiceDep) -> TokenPair:
     return service.refresh(payload.refresh_token)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, summary="Выход: отзыв refresh-токена")
+def logout(payload: RefreshRequest, service: AuthServiceDep) -> Response:
+    """Повторный выход с тем же токеном тоже возвращает 204."""
+    service.logout(payload.refresh_token)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/me", response_model=UserRead, status_code=status.HTTP_200_OK, responses=error(401, "Требуется вход"))

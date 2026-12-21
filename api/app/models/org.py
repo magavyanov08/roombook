@@ -52,3 +52,12 @@ class Profile(Base):
     phone: Mapped[str | None] = mapped_column(String(20))
 
     user: Mapped[User] = relationship(back_populates="profile", lazy="raise_on_sql")
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    jti: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

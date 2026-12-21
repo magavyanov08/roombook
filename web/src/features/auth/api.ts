@@ -1,5 +1,5 @@
 import { request } from '../../shared/api/client';
-import { setTokens } from '../../shared/api/tokens';
+import { getTokens, setTokens } from '../../shared/api/tokens';
 import type { RegisterInput, User } from './AuthContext';
 
 interface TokenResponse {
@@ -26,4 +26,11 @@ export function fetchMe(signal?: AbortSignal): Promise<User> {
 
 export function forgetTokens() {
   setTokens(null);
+}
+
+export function revokeSession(): void {
+  const refreshToken = getTokens()?.refreshToken;
+  setTokens(null);
+  if (!refreshToken) return;
+  request('/auth/logout', { method: 'POST', body: { refresh_token: refreshToken }, auth: false }).catch(() => undefined);
 }

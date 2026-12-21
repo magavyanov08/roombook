@@ -54,7 +54,7 @@ export function AuthProvider({ children, onSessionExpired }: AuthProviderProps) 
   );
 
   const logout = useCallback(() => {
-    api.forgetTokens();
+    api.revokeSession();
     setUser(null);
   }, []);
 

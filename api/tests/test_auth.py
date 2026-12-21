@@ -75,3 +75,33 @@ def test_cors_allows_only_listed_origins(client: TestClient):
     bad = client.options("/api/v1/rooms", headers={**headers, "Origin": "https://evil.example"})
     assert good.headers["access-control-allow-origin"] == "http://localhost:5173"
     assert "access-control-allow-origin" not in bad.headers
+
+
+def login_pair(client: TestClient, email: str) -> dict[str, str]:
+    return client.post("/api/v1/auth/token", data={"username": email, "password": "RoomBook2026"}).json()
+
+
+def test_refresh_token_is_single_use(client: TestClient):
+    tokens = login_pair(client, "employee5@roombook.local")
+    first = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert first.status_code == 200
+    reused = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    assert reused.status_code == 401
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": first.json()["refresh_token"]}).status_code == 200
+
+
+def test_logout_revokes_refresh_token(client: TestClient):
+    tokens = login_pair(client, "employee5@roombook.local")
+    assert client.post("/api/v1/auth/logout", json={"refresh_token": tokens["refresh_token"]}).status_code == 204
+    assert client.post("/api/v1/auth/logout", json={"refresh_token": tokens["refresh_token"]}).status_code == 204
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+
+
+def test_blocking_user_revokes_sessions(client: TestClient, admin: dict[str, str]):
+    tokens = login_pair(client, "employee6@roombook.local")
+    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {tokens['access_token']}"}).json()
+    assert client.patch(f"/api/v1/users/{me['id']}", json={"is_active": False}, headers=admin).status_code == 200
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {tokens['access_token']}"}).status_code == 401
+    )

@@ -1,9 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { RoomPage } from '../pages/RoomPage';
 import { RoomsPage } from '../pages/RoomsPage';
 import { Layout } from './Layout';
+
+const loadRoomPage = async () => ({ Component: (await import('../pages/RoomPage')).RoomPage });
 
 const loadLoginPage = async () => ({ Component: (await import('../pages/LoginPage')).LoginPage });
 
@@ -60,7 +61,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="/rooms" replace /> },
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rooms/new', lazy: loadRoomFormPage },
-      { path: 'rooms/:roomId', element: <RoomPage /> },
+      { path: 'rooms/:roomId', lazy: loadRoomPage },
       { path: 'rooms/:roomId/edit', lazy: loadRoomFormPage },
       { path: 'bookings', lazy: loadBookingsPage },
       { path: 'bookings/:bookingId', lazy: loadBookingPage },

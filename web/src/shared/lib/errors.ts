@@ -13,6 +13,7 @@ function base(error: ErrorInfo, online: boolean): ErrorMessage {
   if (error.status === 404) return { title: 'Не найдено', text: error.message ?? 'Запрошенная запись не существует или была удалена.' };
   if (error.status === 401) return { title: 'Требуется вход', text: error.message ?? 'Войдите, чтобы продолжить.' };
   if (error.status === 403) return { title: 'Нет доступа', text: error.message ?? 'Недостаточно прав для этого действия.' };
+  if (error.status === 429) return { title: 'Слишком много попыток', text: 'Подождите минуту и попробуйте снова.' };
   if (error.status >= 500) {
     return { title: 'Сервер недоступен', text: error.message ?? `Сервер ответил ошибкой ${error.status}. Мы уже повторили запрос один раз.` };
   }

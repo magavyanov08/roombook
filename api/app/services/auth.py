@@ -1,13 +1,18 @@
+import secrets
+from datetime import UTC, datetime
+
+from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, FieldError, UnauthorizedError
-from app.core.security import TokenError, create_token, decode_token, hash_password, verify_password
-from app.models import Department, Profile, User
+from app.core.security import TokenError, create_token, decode_token, hash_password, token_lifetime, verify_password
+from app.models import Department, Profile, RefreshToken, User
 from app.repositories.users import UserRepository
 from app.schemas.auth import RegisterRequest, TokenPair
 
 INVALID_CREDENTIALS = "Неверный e-mail или пароль"
+SESSION_EXPIRED = "Сессия истекла, войдите снова"
 
 
 def to_user_read(user: User) -> dict[str, object]:
@@ -54,19 +59,38 @@ class AuthService:
             raise UnauthorizedError(INVALID_CREDENTIALS)
         return self._tokens(user)
 
-    def refresh(self, refresh_token: str) -> TokenPair:
+    def _take_refresh(self, refresh_token: str) -> RefreshToken:
         try:
-            user_id, _ = decode_token(refresh_token, "refresh")
+            user_id, _, jti = decode_token(refresh_token, "refresh")
         except TokenError as error:
-            raise UnauthorizedError("Сессия истекла, войдите снова") from error
-        user = self.users.get(user_id)
+            raise UnauthorizedError(SESSION_EXPIRED) from error
+        stored = self.session.get(RefreshToken, jti) if jti else None
+        if stored is None or stored.user_id != user_id or stored.expires_at <= datetime.now(UTC):
+            raise UnauthorizedError(SESSION_EXPIRED)
+        self.session.delete(stored)
+        return stored
+
+    def refresh(self, refresh_token: str) -> TokenPair:
+        stored = self._take_refresh(refresh_token)
+        user = self.users.get(stored.user_id)
         if user is None or not user.is_active:
-            raise UnauthorizedError("Сессия истекла, войдите снова")
+            self.session.commit()
+            raise UnauthorizedError(SESSION_EXPIRED)
         return self._tokens(user)
+
+    def logout(self, refresh_token: str) -> None:
+        try:
+            self._take_refresh(refresh_token)
+        except UnauthorizedError:
+            return
+        self.session.commit()
+
+    def revoke_all(self, user_id: int) -> None:
+        self.session.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
 
     def user_from_access_token(self, token: str) -> User:
         try:
-            user_id, _ = decode_token(token, "access")
+            user_id, _, _ = decode_token(token, "access")
         except TokenError as error:
             raise UnauthorizedError("Требуется вход") from error
         user = self.users.get(user_id)
@@ -75,7 +99,12 @@ class AuthService:
         return user
 
     def _tokens(self, user: User) -> TokenPair:
+        jti = secrets.token_hex(16)
+        self.session.add(
+            RefreshToken(jti=jti, user_id=user.id, expires_at=datetime.now(UTC) + token_lifetime("refresh"))
+        )
+        self.session.commit()
         return TokenPair(
             access_token=create_token(user.id, user.role, "access"),
-            refresh_token=create_token(user.id, user.role, "refresh"),
+            refresh_token=create_token(user.id, user.role, "refresh", jti),
         )

@@ -14,7 +14,7 @@ interface BookingFormProps {
   onCancel?: () => void;
 }
 
-const SERVER_FIELDS: Record<string, keyof BookingValues> = { title: 'title', starts_at: 'start', ends_at: 'end', room_id: 'title' };
+const SERVER_FIELDS: Record<string, keyof BookingValues> = { title: 'title', starts_at: 'start', ends_at: 'end' };
 
 export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: BookingFormProps) {
   const {
@@ -35,7 +35,7 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
         return;
       }
       const issues = fieldIssues(error);
-      for (const issue of issues) setError(SERVER_FIELDS[issue.field] ?? 'title', { type: 'server', message: issue.message });
+      for (const issue of issues) setError(SERVER_FIELDS[issue.field] ?? 'root.server', { type: 'server', message: issue.message });
       if (issues.length === 0) {
         const text = errorText(error) ?? 'Не удалось сохранить бронь. Попробуйте ещё раз.';
         const id = error instanceof ApiError && error.requestId ? ` Код запроса: ${error.requestId}` : '';
