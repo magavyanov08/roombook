@@ -25,7 +25,7 @@
 | W13 | Практика 13 и ДЗ 13: тесты API и компонентов, конфигурация | `practice-13/tests` | [#5](https://github.com/magavyanov08/roombook/pull/5) |
 | W8, W13 | Клиент: React, маршруты, формы | `feature/web` | [#6](https://github.com/magavyanov08/roombook/pull/6) |
 | W14 | Практика 14 и ДЗ 14: Docker Compose, CI, пять дефектов | `practice-14/docker` | [#7](https://github.com/magavyanov08/roombook/pull/7) |
-| W14 | Развёртывание: Nginx, HTTPS, резервные копии (сервера пока нет) | `release/deploy` | [#8](https://github.com/magavyanov08/roombook/pull/8) |
+| W14 | Развёртывание: Nginx, HTTPS, резервные копии | `release/deploy` | [#8](https://github.com/magavyanov08/roombook/pull/8) |
 | W15 | Практика 15 и ДЗ 15: code review, исправления, материалы защиты | `practice-15/review` | [#9](https://github.com/magavyanov08/roombook/pull/9) |
 
 ## Возможности
@@ -106,8 +106,6 @@ docker compose --profile test run --rm --build tests
 ## Развёртывание
 
 Сервер с Docker и Nginx на хосте, HTTPS от Let's Encrypt, ночные резервные копии — пошагово в [`docs/deployment.md`](docs/deployment.md). Конфигурация хостового Nginx — [`deploy/nginx/roombook.conf`](deploy/nginx/roombook.conf): редирект на HTTPS, HSTS, ограничение частоты запросов к `/auth`.
-
-Публичный адрес: **пока не развёрнуто** — нужен сервер и домен.
 
 ## Запуск для разработки
 
